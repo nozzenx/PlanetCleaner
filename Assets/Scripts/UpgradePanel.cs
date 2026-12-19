@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class UpgradePanel : MonoBehaviour
@@ -16,6 +17,16 @@ public class UpgradePanel : MonoBehaviour
 
     [SerializeField] private UpgradeSlot cleanRange;
 
+    [SerializeField] private UpgradeSlot car;
+
+    [SerializeField] private UpgradeSlot robot;
+
+    [SerializeField] private CleaningRobot robotPrefab;
+
+    [SerializeField] private Transform robotSpawnPoint;
+
+    [SerializeField] private TextMeshProUGUI robotQuantityText;
+
     [SerializeField] private float cleanPowerAmount = 1f;
 
     [SerializeField] private int tankSizeAmount = 5;
@@ -23,6 +34,10 @@ public class UpgradePanel : MonoBehaviour
     [SerializeField] private float movementSpeedAmount = 0.5f;
 
     [SerializeField] private float cleanRangeAmount = 0.5f;
+
+    private bool _isCarBought;
+
+    private int _robotCount;
 
     private void Awake()
     {
@@ -32,11 +47,16 @@ public class UpgradePanel : MonoBehaviour
         tankSize.button.onClick.AddListener(UpgradeTankSize);
         movementSpeed.button.onClick.AddListener(UpgradeMovementSpeed);
         cleanRange.button.onClick.AddListener(UpgradeCleanRange);
+        car.button.onClick.AddListener(BuyCar);
+        robot.button.onClick.AddListener(BuyRobot);
 
         cleanPower.UpdateText();
         tankSize.UpdateText();
         movementSpeed.UpdateText();
         cleanRange.UpdateText();
+        car.UpdateText();
+        robot.UpdateText();
+        UpdateRobotQuantity();
 
         Close();
     }
@@ -77,5 +97,35 @@ public class UpgradePanel : MonoBehaviour
         if (!cleanRange.TryBuy()) return;
 
         PlayerInteraction.Instance.UpgradeRange(cleanRangeAmount);
+    }
+
+    private void BuyCar()
+    {
+        if (_isCarBought)
+        {
+            CarSpawner.Instance.Spawn();
+            return;
+        }
+
+        if (!car.TryBuy()) return;
+
+        CarSpawner.Instance.Spawn();
+        _isCarBought = true;
+        car.costText.text = "Spawn";
+    }
+
+    private void BuyRobot()
+    {
+        if (!robot.TryBuy()) return;
+
+        Instantiate(robotPrefab, robotSpawnPoint.position, robotSpawnPoint.rotation);
+
+        _robotCount++;
+        UpdateRobotQuantity();
+    }
+
+    private void UpdateRobotQuantity()
+    {
+        robotQuantityText.text = "x" + _robotCount;
     }
 }

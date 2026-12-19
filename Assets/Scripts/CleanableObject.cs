@@ -16,6 +16,12 @@ public class CleanableObject : Interactable
 
     private Vector3 _startScale;
 
+    private CleaningRobot _worker;
+
+    public CleanableData Data => data;
+
+    public bool IsFree => _worker == null;
+
     private void Awake()
     {
         _health = data.health;
@@ -33,6 +39,25 @@ public class CleanableObject : Interactable
     {
         _isCleaning = false;
         SetEffects(false);
+    }
+
+    public void Claim(CleaningRobot robot)
+    {
+        _worker = robot;
+    }
+
+    public bool RobotClean(float power)
+    {
+        SetParticle(true);
+
+        _health -= Time.deltaTime * power;
+
+        Shrink();
+
+        if (_health > 0) return false;
+
+        Cleaned();
+        return true;
     }
 
     private void Update()
@@ -56,18 +81,26 @@ public class CleanableObject : Interactable
 
         if (_health > 0) return;
 
+        Inventory.Instance.Add(data);
         Cleaned();
     }
 
     private void SetEffects(bool play)
     {
+        SetParticle(play);
+
+        if (play == cleanAudio.isPlaying) return;
+
+        if (play) cleanAudio.Play();
+        else cleanAudio.Stop();
+    }
+
+    private void SetParticle(bool play)
+    {
         if (play == cleanParticle.isPlaying) return;
 
         if (play) cleanParticle.Play();
         else cleanParticle.Stop();
-
-        if (play) cleanAudio.Play();
-        else cleanAudio.Stop();
     }
 
     private void Shrink()
@@ -81,7 +114,6 @@ public class CleanableObject : Interactable
         _isCleaning = false;
         SetEffects(false);
         SoundPlayer.Instance.Play(data.completeSound);
-        Inventory.Instance.Add(data);
         CleanableSpawner.Instance.ObjectCleaned();
         Destroy(gameObject);
     }
