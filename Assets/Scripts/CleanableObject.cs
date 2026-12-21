@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class CleanableObject : Interactable
 {
@@ -74,6 +74,8 @@ public class CleanableObject : Interactable
         SetEffects(hasSpace);
 
         if (!hasSpace) return;
+
+        PlayerAnimator.Instance.ReportCleaning();
 
         _health -= Time.deltaTime * PlayerInteraction.Instance.CleanPower;
 

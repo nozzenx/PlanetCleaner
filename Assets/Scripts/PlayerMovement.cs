@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -18,6 +18,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintCost;
     private float sprintCurrent;
 
+    [SerializeField] private float rotationSpeed = 720f;
+
     private void Awake()
     {
         PlayerInput playerInput = GetComponent<PlayerInput>();
@@ -34,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         Mover();
+        Rotator();
         sprintCurrent += sprintCost / 2 * Time.deltaTime;
         sprintUI.fillAmount = Mathf.InverseLerp(0, sprintMax, sprintCurrent);
     }
@@ -42,11 +45,25 @@ public class PlayerMovement : MonoBehaviour
     {
         _moveInput = _moveAction.ReadValue<Vector2>();
         Vector3 direction = new Vector3(_moveInput.x, 0f, _moveInput.y);
-        if (_sprintAction.ReadValue<float>() > 0.1f && sprintCurrent > 0)
+        bool isSprinting = _sprintAction.ReadValue<float>() > 0.1f && sprintCurrent > 0;
+
+        PlayerAnimator.Instance.SetMove(direction.magnitude, isSprinting);
+
+        if (isSprinting)
         {
             transform.Translate(direction * (speed * sprintMultiplier * Time.deltaTime), Space.World);
             sprintCurrent -= sprintCost * Time.deltaTime;
         }
         else transform.Translate(direction * (speed * Time.deltaTime), Space.World);
+    }
+
+    private void Rotator()
+    {
+        Vector3 direction = new Vector3(_moveInput.x, 0f, _moveInput.y);
+
+        if (direction.sqrMagnitude < 0.01f) return;
+
+        Quaternion target = Quaternion.LookRotation(direction, Vector3.up);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, rotationSpeed * Time.deltaTime);
     }
 }
