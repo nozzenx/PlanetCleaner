@@ -22,6 +22,8 @@ public class CleanableSpawner : MonoBehaviour
 
     [SerializeField] private TextMeshProUGUI percentText;
 
+    [SerializeField] private GameObject endScreen;
+
     private int _cleanedCount;
 
     private void Awake()
@@ -74,5 +76,6 @@ public class CleanableSpawner : MonoBehaviour
         float ratio = (float)_cleanedCount / objectCount;
         progressFill.fillAmount = ratio;
         percentText.text = (int)(ratio * 100) + "%";
+        if (ratio >= 1) endScreen.SetActive(true);
     }
 }

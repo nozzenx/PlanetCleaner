@@ -36,9 +36,8 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         Mover();
+        UpdateSprintValue();
         Rotator();
-        sprintCurrent += sprintCost / 2 * Time.deltaTime;
-        sprintUI.fillAmount = Mathf.InverseLerp(0, sprintMax, sprintCurrent);
     }
 
     private void Mover()
@@ -55,6 +54,12 @@ public class PlayerMovement : MonoBehaviour
             sprintCurrent -= sprintCost * Time.deltaTime;
         }
         else transform.Translate(direction * (speed * Time.deltaTime), Space.World);
+    }
+
+    private void UpdateSprintValue()
+    {
+        sprintCurrent = Mathf.Clamp(sprintCurrent + sprintCost / 2 * Time.deltaTime, 0, sprintMax);
+        sprintUI.fillAmount = Mathf.InverseLerp(0, sprintMax, sprintCurrent);
     }
 
     private void Rotator()
